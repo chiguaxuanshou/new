@@ -63,7 +63,7 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "https://github.com/BareTread/vampire-survivors-enhanced.git"
+        "url": "https://github.com/chiguaxuanshou/new.git"
     },
     "lint-staged": {
         "src/**/*.js": [
