@@ -169,6 +169,16 @@ export class Enemy {
 
         this.damage = Math.floor(stats.damage * finalDamageMultiplier);
 
+        // 根据游戏时间调整怪物伤害：5分钟后1.5倍，10分钟后2倍
+        if (this.game && typeof this.game.gameTime === 'number') {
+            const gameTimeMin = this.game.gameTime / 60;
+            if (gameTimeMin >= 10) {
+                this.damage = Math.floor(this.damage * 2);
+            } else if (gameTimeMin >= 5) {
+                this.damage = Math.floor(this.damage * 1.5);
+            }
+        }
+
         // BALANCE SAFETY NET: Hard cap on single-hit damage for the first 5 minutes.
         // Player has 100 HP and no upgrades early — no single hit should exceed 40% of max HP
         // before 5 min, scaling to 60% cap by 10 min. This prevents one-shots from scaled

@@ -88,7 +88,7 @@ export class TitleScreenSystem {
 
         // Menu state
         this.selectedIndex = 0;
-        this.menuItems = ['开始游戏', '无尽模式', '角色选择', '强化升级', '挑战模式', '排行榜', '游戏统计', '怪物图鉴', '游戏设置'];
+        this.menuItems = ['开始游戏', '无尽模式', '角色选择', '强化升级', '每日挑战', '排行榜', '游戏统计', '怪物图鉴', '游戏设置'];
         this.hoveredIndex = -1;
 
         // Upgrade shop state
@@ -973,6 +973,12 @@ export class TitleScreenSystem {
             ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
             ctx.fill();
 
+            // Character accessory
+            ctx.save();
+            ctx.translate(portraitX, portraitY);
+            this.drawCharAccessory(ctx, activeChar.id, 45);
+            ctx.restore();
+
             // Title and Name
             ctx.textAlign = 'left';
             ctx.font = 'bold 36px "Cinzel", "Times New Roman", serif';
@@ -1422,10 +1428,11 @@ export class TitleScreenSystem {
                 this.upgradeList = this.game.systems.persistence ? this.game.systems.persistence.getUpgradeInfo() : [];
                 this.triggerTransition('upgrades');
                 break;
-            case '挑战模式':
-                this.challengeSelectedIndex = 0;
-                this.challengeHoveredIndex = -1;
-                this.triggerTransition('challenges');
+            case '每日挑战':
+                this.game.startGame();
+                if (this.game.systems.challenge) {
+                    this.game.systems.challenge.startDailyChallenge();
+                }
                 break;
             case '游戏统计':
                 this.triggerTransition('statistics');
@@ -2924,6 +2931,139 @@ export class TitleScreenSystem {
         ctx.lineTo(x, y + r);
         ctx.quadraticCurveTo(x, y, x + r, y);
         ctx.closePath();
+    }
+
+    drawCharAccessory(ctx, charId, s) {
+        switch (charId) {
+            case 'antonio':
+                // Two white fangs, tips down
+                ctx.fillStyle = '#FFFFFF';
+                const fangW = s * 0.22;
+                const fangH = s * 0.7;
+                const offsetX = s * 0.55;
+                const offsetY = s * 0.05;
+                ctx.beginPath();
+                ctx.moveTo(-offsetX - fangW, -offsetY);
+                ctx.lineTo(-offsetX, -offsetY + fangH);
+                ctx.lineTo(-offsetX + fangW, -offsetY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(offsetX - fangW, -offsetY);
+                ctx.lineTo(offsetX, -offsetY + fangH);
+                ctx.lineTo(offsetX + fangW, -offsetY);
+                ctx.closePath();
+                ctx.fill();
+                break;
+            case 'imelda':
+                // Open book, angled upper-right
+                ctx.save();
+                ctx.rotate(-Math.PI / 5);
+                const bdist = s * 1.5;
+                const bx = bdist;
+                const by = -bdist * 0.2;
+                const bw = s * 0.55;
+                const bh = s * 0.7;
+                ctx.fillStyle = '#F5E6CA';
+                ctx.strokeStyle = '#8B7355';
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(bx, by);
+                ctx.lineTo(bx + bw * 0.5, by - bh * 0.15);
+                ctx.lineTo(bx + bw * 0.5, by + bh);
+                ctx.lineTo(bx, by + bh * 0.85);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(bx + bw * 0.55, by - bh * 0.15);
+                ctx.lineTo(bx + bw, by);
+                ctx.lineTo(bx + bw, by + bh * 0.85);
+                ctx.lineTo(bx + bw * 0.55, by + bh);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.strokeStyle = '#6B4226';
+                ctx.lineWidth = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(bx + bw * 0.525, by - bh * 0.15);
+                ctx.lineTo(bx + bw * 0.525, by + bh);
+                ctx.stroke();
+                ctx.restore();
+                break;
+            case 'osel':
+                // Small gray sword, angled upper-right
+                ctx.save();
+                ctx.rotate(-Math.PI / 4);
+                const sdist = s * 1.5;
+                const sx = sdist;
+                const sy = -sdist * 0.15;
+                const sw = s * 0.65;
+                const sh = s * 0.08;
+                ctx.fillStyle = '#C0C0C0';
+                ctx.strokeStyle = '#808080';
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy - sh * 0.5);
+                ctx.lineTo(sx + sw * 0.85, sy);
+                ctx.lineTo(sx, sy + sh * 0.5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#E8E8E8';
+                ctx.beginPath();
+                ctx.moveTo(sx + sw * 0.5, sy - sh * 0.2);
+                ctx.lineTo(sx + sw * 0.85, sy);
+                ctx.lineTo(sx + sw * 0.5, sy + sh * 0.2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#A0522D';
+                ctx.fillRect(sx - sw * 0.05, sy - sh * 1.0, sw * 0.22, sh * 2.0);
+                ctx.fillStyle = '#5C3317';
+                ctx.fillRect(sx - sw * 0.15, sy - sh * 0.7, sw * 0.1, sh * 1.4);
+                ctx.fillStyle = '#C0C0C0';
+                ctx.beginPath();
+                ctx.arc(sx - sw * 0.1, sy, sh * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                break;
+            case 'dante':
+                // Glowing wand, angled upper-right
+                ctx.save();
+                ctx.rotate(-Math.PI / 4);
+                const wdist = s * 1.5;
+                const wx = wdist;
+                const wy = -wdist * 0.1;
+                const ww = s * 0.7;
+                ctx.save();
+                ctx.shadowColor = '#7DF9FF';
+                ctx.shadowBlur = 6;
+                ctx.fillStyle = '#7DF9FF';
+                ctx.beginPath();
+                ctx.arc(wx + ww - 2, wy, s * 0.18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                ctx.strokeStyle = '#8B6914';
+                ctx.lineWidth = s * 0.1;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(wx, wy);
+                ctx.lineTo(wx + ww * 0.8, wy);
+                ctx.stroke();
+                ctx.fillStyle = '#7DF9FF';
+                ctx.beginPath();
+                ctx.moveTo(wx + ww * 0.75, wy - s * 0.14);
+                ctx.lineTo(wx + ww, wy);
+                ctx.lineTo(wx + ww * 0.75, wy + s * 0.14);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(wx + ww * 0.82, wy, s * 0.06, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                break;
+        }
     }
 
     reset() {

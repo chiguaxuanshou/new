@@ -7,7 +7,7 @@ export class LightningChain extends BaseWeapon {
             name: '连锁闪电',
             description: '闪电打击最近敌人，并连锁到附近敌人',
             type: 'lightning',
-            damage: 15,
+            damage: 30,
             cooldown: 1.8,
             range: 300,
             speed: 0, // Not projectile-based
@@ -39,14 +39,14 @@ export class LightningChain extends BaseWeapon {
 
         // Level progression
         this.levelProgression = {
-            1: { damage: 15, cooldown: 1.8, chains: 2, chainRange: 150 },
-            2: { damage: 18, cooldown: 1.6, chains: 2, chainRange: 160 },
-            3: { damage: 22, cooldown: 1.5, chains: 3, chainRange: 170 },
-            4: { damage: 26, cooldown: 1.3, chains: 3, chainRange: 180, chainCritBonus: 0.15 },
-            5: { damage: 30, cooldown: 1.2, chains: 4, chainRange: 200 },
-            6: { damage: 35, cooldown: 1.0, chains: 4, chainRange: 220, chainAreaDamage: 30 },
-            7: { damage: 40, cooldown: 0.8, chains: 5, chainRange: 250 },
-            8: { damage: 50, cooldown: 0.6, chains: 6, chainRange: 300, chainDamageMultiplier: 1.5 }
+            1: { damage: 30, cooldown: 1.8, chains: 2, chainRange: 150 },
+            2: { damage: 36, cooldown: 1.6, chains: 2, chainRange: 160 },
+            3: { damage: 44, cooldown: 1.5, chains: 3, chainRange: 170 },
+            4: { damage: 52, cooldown: 1.3, chains: 3, chainRange: 180, chainCritBonus: 0.15 },
+            5: { damage: 60, cooldown: 1.2, chains: 4, chainRange: 200 },
+            6: { damage: 70, cooldown: 1.0, chains: 4, chainRange: 220, chainAreaDamage: 30 },
+            7: { damage: 80, cooldown: 0.8, chains: 5, chainRange: 250 },
+            8: { damage: 100, cooldown: 0.6, chains: 6, chainRange: 300, chainDamageMultiplier: 1.5 }
         };
     }
 

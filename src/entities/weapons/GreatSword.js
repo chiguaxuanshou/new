@@ -7,7 +7,7 @@ export class GreatSword extends BaseWeapon {
             name: '大剑',
             description: '近战肉搏，攻防双修',
             type: 'melee',
-            damage: 15,
+            damage: 30,
             cooldown: 1.0,
             range: 75,
             speed: 0, // Not applicable for melee
@@ -39,13 +39,13 @@ export class GreatSword extends BaseWeapon {
         
         // Level progression
         this.levelProgression = {
-            1: { damage: 15, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
-            2: { damage: 25, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
-            3: { damage: 35, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
-            4: { damage: 45, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
-            5: { damage: 55, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
-            6: { damage: 65, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
-            7: { damage: 175, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 } // 75 + 100 bonus
+            1: { damage: 30, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
+            2: { damage: 50, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
+            3: { damage: 70, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
+            4: { damage: 90, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
+            5: { damage: 110, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
+            6: { damage: 130, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 },
+            7: { damage: 350, cooldown: 1.0, range: 75, arcAngle: Math.PI / 2 } // 75 + 100 bonus
         };
     }
     

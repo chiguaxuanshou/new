@@ -11,7 +11,11 @@ export class EnemySystem {
         // Enemy pools for performance
         this.enemyPool = new Map(); // Pool by enemy type
         this.activeEnemies = [];
-        this.maxActiveEnemies = 140;
+        this.maxActiveEnemies = 240;
+
+        // Global enemy cap across all waves
+        this.globalEnemyCap = 1000;
+        this.totalEnemiesSpawned = 0;
 
         // Spawning configuration - tuned for earlier engagement
         this.spawnRate = 1.8; // Starting enemies per second — default mode should feel active immediately
@@ -19,36 +23,35 @@ export class EnemySystem {
         this.spawnDistance = 350; // Balanced spawn distance for visibility
         this.despawnDistance = 600; // Distance at which to despawn enemies
 
-        // Wave system - kill-based progression
-        this.currentWave = 1;
-        this.waveTimer = 0;
-        this.waveDuration = 40; // Keep for compatibility
-        this.waveProgress = 0;
-        this.waveEnemyCount = 0; // Enemies spawned in current wave
-        this.waveEnemyTarget = 0; // Target enemies for current wave
-        this.waveEnemiesKilled = 0; // Enemies killed in current wave
-        this.waveInProgress = false; // Whether wave is actively spawning
-        this.waveComplete = false; // Whether wave is complete (waiting for all kills)
+        // Endless mode - time-based progression (no waves)
+        this.gameTime = 0;
+        this.maxActiveEnemies = 200; // Max 200 enemies at once
         
-        // Wave composition tracking
-        this.waveComposition = {
+        // Daily challenge mode flag
+        this.dailyChallengeMode = false;
+        
+        // Time-based enemy unlock system
+        this.enemyUnlockTimes = {
+            basic: 0,      // Available from start
+            fast: 30,      // Unlocks at 30 seconds
+            tank: 60,      // Unlocks at 60 seconds
+            ranged: 80,    // Unlocks at 80 seconds
+            elite: 120,    // Unlocks at 120 seconds
+            berserker: 120 // Unlocks at 120 seconds
+        };
+        
+        // Track when each enemy type was first spawned (for health scaling)
+        this.enemySpawnStartTime = {
             basic: 0,
-            fast: 0,
-            tank: 0,
-            ranged: 0,
-            elite: 0,
-            berserker: 0,
-            summoner: 0,
-            juggernaut: 0
+            fast: 30,
+            tank: 60,
+            ranged: 80,
+            elite: 120,
+            berserker: 120
         };
         
-        // Cumulative caps for special enemies
-        this.cumulativeCaps = {
-            elite: 0,
-            berserker: 0,
-            summoner: 0,
-            juggernaut: 0
-        };
+        // Health doubling interval (seconds)
+        this.healthDoublingInterval = 30;
 
         // Difficulty scaling - PROGRESSIVE CHALLENGE
         this.difficultyMultiplier = 1.0;
@@ -142,22 +145,13 @@ export class EnemySystem {
     }
 
     update(dt) {
-        // Update wave timer (for compatibility, but not used for wave transition)
-        this.waveTimer += dt;
-        this.waveProgress = this.waveEnemiesKilled / Math.max(1, this.waveEnemyTarget);
-
-        // Check if wave is complete (all enemies killed)
-        if (this.waveInProgress && this.waveEnemiesKilled >= this.waveEnemyTarget && this.activeEnemies.length === 0) {
-            this.waveComplete = true;
-            this.waveInProgress = false;
-            // Start next wave after a short delay
-            setTimeout(() => this.nextWave(), 2000);
-        }
+        // Update game time for endless mode
+        this.gameTime += dt;
 
         // Update difficulty
         this.updateDifficulty(dt);
 
-        // Update spawning
+        // Update spawning (endless mode - continuous spawning)
         this.updateSpawning(dt);
 
         // Apply elite aura effects BEFORE enemy updates so auraBuffed is live during attack()
@@ -374,11 +368,8 @@ export class EnemySystem {
     updateSpawning(dt) {
         if (!this.game.player || !this.game.player.isAlive()) return;
         
-        // Only spawn if wave is in progress and not complete
-        if (!this.waveInProgress || this.waveComplete) return;
-        
-        // Check if we've reached the target enemy count for this wave
-        if (this.waveEnemyCount >= this.waveEnemyTarget) return;
+        // Endless mode: continuously spawn enemies up to maxActiveEnemies (200)
+        if (this.activeEnemies.length >= this.maxActiveEnemies) return;
 
         const challengeMult = this.spawnRateMultiplier || 1.0;
         let effectiveSpawnRate = this.spawnRate * this.surgeSpawnMultiplier * this.getSpawnThrottle() * challengeMult;
@@ -387,7 +378,7 @@ export class EnemySystem {
         this.spawnTimer -= dt;
         if (this.spawnTimer <= 0) {
             this.spawnTimer = 1.0 / effectiveSpawnRate;
-            this.spawnEnemyWave();
+            this.spawnSingleEnemy();
         }
     }
 
@@ -428,10 +419,9 @@ export class EnemySystem {
 
     spawnSingleEnemy() {
         if (this.activeEnemies.length >= this.maxActiveEnemies) return;
-        if (this.waveEnemyCount >= this.waveEnemyTarget) return;
 
-        // Choose enemy type based on wave composition
-        const enemyType = this.chooseEnemyTypeForWave();
+        // Choose enemy type based on game time
+        const enemyType = this.chooseEnemyTypeByTime();
 
         // Choose spawn pattern
         const pattern = this.chooseSpawnPattern();
@@ -470,177 +460,99 @@ export class EnemySystem {
         // Initialize enemy
         enemy.reset(spawnPos.x, spawnPos.y, enemyType);
 
-        // Elite Aura: after wave 8, 15% chance this elite becomes an aura carrier (max 1/wave)
-        if (
-            enemyType === 'elite' &&
-            this.currentWave >= 8 &&
-            !this.auraEliteThisWave &&
-            Math.random() < 0.15
-        ) {
+        // Apply health scaling based on time
+        this.applyHealthScaling(enemy, enemyType);
+
+        // Elite Aura: 15% chance for elite enemies to have aura
+        if (enemyType === 'elite' && Math.random() < 0.15) {
             const auraTypes = ['warchief', 'lifebinder', 'frostlord', 'void_herald'];
             enemy.setAura(auraTypes[Math.floor(Math.random() * auraTypes.length)]);
-            this.auraEliteThisWave = true;
         }
 
         this.activeEnemies.push(enemy);
-        this.waveEnemyCount++;
+        this.totalEnemiesSpawned++;
     }
 
-    chooseEnemyTypeForWave() {
-        // Calculate wave composition based on current wave
-        const composition = this.calculateWaveComposition();
+    chooseEnemyTypeByTime() {
+        // Daily challenge mode: only spawn basic and fast enemies
+        if (this.dailyChallengeMode) {
+            return Math.random() < 0.6 ? 'basic' : 'fast';
+        }
         
-        // Check which enemy types still need to be spawned
-        const needed = [];
-        for (const [type, count] of Object.entries(composition)) {
-            const current = this.waveComposition[type] || 0;
-            if (current < count) {
-                needed.push({ type, remaining: count - current });
+        // Get available enemy types based on current game time
+        const availableTypes = [];
+        
+        for (const [type, unlockTime] of Object.entries(this.enemyUnlockTimes)) {
+            if (this.gameTime >= unlockTime) {
+                availableTypes.push(type);
             }
         }
         
-        // If all special enemies are spawned, use basic/fast
-        if (needed.length === 0) {
-            return Math.random() < 0.5 ? 'basic' : 'fast';
+        if (availableTypes.length === 0) {
+            return 'basic';
         }
         
-        // Randomly pick from needed types
-        const totalNeeded = needed.reduce((sum, n) => sum + n.remaining, 0);
-        let random = Math.random() * totalNeeded;
+        // Weight distribution based on game time
+        const weights = {
+            basic: 40,
+            fast: 30,
+            tank: 15,
+            ranged: 15,
+            elite: 8,
+            berserker: 12
+        };
         
-        for (const { type, remaining } of needed) {
-            random -= remaining;
+        // Calculate total weight for available types
+        let totalWeight = 0;
+        for (const type of availableTypes) {
+            totalWeight += weights[type] || 10;
+        }
+        
+        // Random selection based on weights
+        let random = Math.random() * totalWeight;
+        
+        for (const type of availableTypes) {
+            random -= weights[type] || 10;
             if (random <= 0) {
-                this.waveComposition[type] = (this.waveComposition[type] || 0) + 1;
                 return type;
             }
         }
         
-        return 'basic';
+        return availableTypes[0];
     }
     
-    calculateWaveComposition() {
-        const wave = this.currentWave;
-        let totalEnemies;
+    applyHealthScaling(enemy, enemyType) {
+        // Calculate health multiplier based on time since this enemy type was unlocked
+        const unlockTime = this.enemySpawnStartTime[enemyType] || 0;
+        const timeSinceUnlock = Math.max(0, this.gameTime - unlockTime);
         
-        // Calculate total enemies for this wave
-        if (wave <= 5) {
-            totalEnemies = 30 + (wave - 1) * 10; // 30, 40, 50, 60, 70
-        } else if (wave === 6) {
-            totalEnemies = 80;
-        } else {
-            totalEnemies = Math.min(80 + (wave - 6) * 20, 240); // +20 per wave, max 240
-        }
+        // Health increases by 20% every 30 seconds
+        const intervals = Math.floor(timeSinceUnlock / this.healthDoublingInterval);
+        const healthMultiplier = Math.pow(1.2, intervals);
         
-        const composition = { basic: 0, fast: 0, tank: 0, ranged: 0, elite: 0, berserker: 0, summoner: 0, juggernaut: 0 };
-        
-        // Wave 1-5: Only basic and fast
-        if (wave <= 5) {
-            composition.basic = Math.floor(totalEnemies * 0.5);
-            composition.fast = totalEnemies - composition.basic;
-            return composition;
-        }
-        
-        // Wave 6+: Add tank and ranged (25% of total)
-        if (wave >= 6) {
-            const tankRangedCount = Math.floor(totalEnemies * 0.25);
-            composition.tank = Math.floor(tankRangedCount * 0.5);
-            composition.ranged = tankRangedCount - composition.tank;
-        }
-        
-        // Wave 7+: Add elite and berserker (cumulative cap: 120 total)
-        if (wave === 7) {
-            composition.elite = 4;
-            composition.berserker = 4;
-        } else if (wave > 7) {
-            const currentElite = this.cumulativeCaps.elite;
-            const currentBerserker = this.cumulativeCaps.berserker;
-            const currentTotal = currentElite + currentBerserker;
-            
-            // Each wave adds 2 elite + 2 berserker (4 total), capped at 120
-            const newTotal = Math.min(currentTotal + 4, 120);
-            const toAdd = newTotal - currentTotal;
-            
-            if (toAdd > 0) {
-                composition.elite = Math.floor(toAdd * 0.5); // 2 per wave
-                composition.berserker = toAdd - composition.elite; // 2 per wave
-            }
-        }
-        
-        // Wave 8+: Add summoner and juggernaut (cumulative cap: 100 total)
-        if (wave === 8) {
-            composition.summoner = 3;
-            composition.juggernaut = 2;
-        } else if (wave > 8) {
-            const currentSummoner = this.cumulativeCaps.summoner;
-            const currentJuggernaut = this.cumulativeCaps.juggernaut;
-            const currentTotal = currentSummoner + currentJuggernaut;
-            
-            // Each wave adds 2 summoner + 2 juggernaut (4 total), capped at 100
-            const newTotal = Math.min(currentTotal + 4, 100);
-            const toAdd = newTotal - currentTotal;
-            
-            if (toAdd > 0) {
-                composition.summoner = Math.floor(toAdd * 0.5); // 2 per wave
-                composition.juggernaut = toAdd - composition.summoner; // 2 per wave
-            }
-        }
-        
-        // Check if special enemies reached caps
-        const specialCount = composition.tank + composition.ranged + composition.elite + 
-                            composition.berserker + composition.summoner + composition.juggernaut;
-        
-        // If special enemies reached caps, don't spawn basic/fast
-        if (specialCount >= totalEnemies) {
-            composition.basic = 0;
-            composition.fast = 0;
-        } else {
-            const basicFastCount = totalEnemies - specialCount;
-            composition.basic = Math.floor(basicFastCount * 0.5);
-            composition.fast = basicFastCount - composition.basic;
-        }
-        
-        return composition;
+        // Apply health scaling
+        enemy.maxHealth = Math.floor(enemy.maxHealth * healthMultiplier);
+        enemy.health = enemy.maxHealth;
     }
     
     onEnemyKilled(enemyType) {
-        if (!this.waveInProgress) return;
-        
-        this.waveEnemiesKilled++;
+        // Endless mode: no wave tracking needed
+        // This method is kept for compatibility
     }
     
     chooseEnemyType() {
-        // Filter types available for current wave
-        const availableTypes = Object.entries(this.enemyTypes).filter(
-            ([type, config]) => this.currentWave >= config.minWave
-        );
-
-        // Calculate total weight
-        const totalWeight = availableTypes.reduce((sum, [type, config]) => sum + config.weight, 0);
-
-        // Random selection based on weights
-        let random = Math.random() * totalWeight;
-
-        for (const [type, config] of availableTypes) {
-            random -= config.weight;
-            if (random <= 0) {
-                // Check for elite upgrade
-                if (type !== 'elite' && Math.random() < this.eliteSpawnChance) {
-                    return 'elite';
-                }
-                return type;
-            }
-        }
-
-        return 'basic'; // Fallback
+        // Legacy method - now using chooseEnemyTypeByTime() for endless mode
+        return this.chooseEnemyTypeByTime();
     }
 
     chooseSpawnPattern() {
         if (this.currentPattern === 'swarm' || this.pressureSurgeActive) return 'swarm';
 
-        if (this.waveProgress < 0.3) return 'circle';
-        if (this.waveProgress < 0.6) return 'random';
-        if (this.waveProgress < 0.8) return 'cluster';
+        // Endless mode: cycle through patterns based on time
+        const cycle = (this.gameTime % 20) / 20; // 20-second cycle
+        if (cycle < 0.25) return 'circle';
+        if (cycle < 0.5) return 'random';
+        if (cycle < 0.75) return 'cluster';
         return 'line';
     }
 
@@ -1346,6 +1258,9 @@ export class EnemySystem {
             summoner: 0,
             juggernaut: 0
         };
+        
+        // Reset global enemy counter
+        this.totalEnemiesSpawned = 0;
         
         // Calculate target for first wave
         const composition = this.calculateWaveComposition();

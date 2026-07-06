@@ -8,8 +8,10 @@ export class AdaptiveMusicSystem {
         this.targetIntensity = 0;
         this.intensity = 0;
 
-        // Slow, sparse pulse-based score. Intentional silence is part of the design.
-        this.bpm = 76;
+        // Dynamic BPM: calm 60 → intense 100
+        this.baseBpm = 60;
+        this.maxBpm = 100;
+        this.bpm = this.baseBpm;
         this.beatDuration = 60 / this.bpm;
         this.beatAccumulator = 0;
         this.currentBeat = 0;
@@ -19,6 +21,7 @@ export class AdaptiveMusicSystem {
         this.motifBoost = 0;
         this.lastMotifBeat = -999;
         this.padMode = 0;
+        this.combatHitPhase = 0;
 
         // Curated motifs in scale-degree space relative to D3 (index 5)
         this.motifsLow = [
@@ -47,11 +50,19 @@ export class AdaptiveMusicSystem {
         this.playing = true;
         this.intensity = 0;
         this.targetIntensity = 0;
+        this.bpm = this.baseBpm;
+        this.beatDuration = 60 / this.bpm;
         this.beatAccumulator = 0;
         this.currentBeat = 0;
         this.motifBoost = 0;
         this.lastMotifBeat = -999;
         this.padMode = 0;
+        this.combatHitPhase = 0;
+
+        // Ensure AudioContext is resumed for autoplay
+        if (this.audioManager?.audioContext && this.audioManager.audioContext.state === 'suspended') {
+            this.audioManager.audioContext.resume().catch(() => {});
+        }
 
         if (this.audioManager) {
             this.audioManager.setGameIntensity(0);
@@ -74,6 +85,11 @@ export class AdaptiveMusicSystem {
             this.updateTimer = 0;
             this._recalcIntensity();
         }
+
+        // Dynamic BPM: smooth transition between calm and intense
+        const targetBpm = this.baseBpm + this.intensity * (this.maxBpm - this.baseBpm);
+        this.bpm += (targetBpm - this.bpm) * 0.08;
+        this.beatDuration = 60 / this.bpm;
 
         this.beatAccumulator += dt;
         while (this.beatAccumulator >= this.beatDuration) {
@@ -105,7 +121,7 @@ export class AdaptiveMusicSystem {
         }
 
         this.targetIntensity = Math.max(0, Math.min(1, calc));
-        this.intensity += (this.targetIntensity - this.intensity) * 0.065;
+        this.intensity += (this.targetIntensity - this.intensity) * 0.12;
         this.intensity = Math.round(this.intensity * 10000) / 10000;
         this.audioManager.setGameIntensity(this.intensity);
     }
@@ -121,44 +137,63 @@ export class AdaptiveMusicSystem {
         const bar = Math.floor(beat / this.measureLength);
         const restBar = this._isRestBar(bar);
 
-        // Very low intensity: default to silence, with only rare ghost blooms.
+        // === LOW INTENSITY (calm): gentle pad blooms, every measure ===
         if (this.intensity < 0.22) {
-            if (slot === 0 && bar % 16 === 0) {
-                this._playPadBloom(vol * 0.2, true);
+            if (slot === 0) {
+                this._playPadBloom(vol * 0.35, true);
+            }
+            // Soft echo on slot 4 for gentle pulse
+            if (slot === 4 && bar % 2 === 0) {
+                this._playEchoPulse(vol * 0.18);
             }
             return;
         }
 
-        // Composed gaps are intentional. Rest bars keep the score from becoming wallpaper.
+        // === REST BARS: intentional breathing space ===
         if (restBar) {
-            if (slot === 0 && this.intensity >= 0.32 && bar % 8 === 0) {
+            if (slot === 0 && bar % 4 === 0) {
                 this._playPadBloom(vol * 0.22, true);
             }
             return;
         }
 
-        // Foundation: one harmonic bloom per active measure.
+        // === ACTIVE MEASURE: full musical layers ===
+
+        // Foundation: harmonic pad bloom on every downbeat
         if (slot === 0) {
             const bloomScale = this.intensity < 0.36 ? 0.82 : 1;
             this._playPadBloom(vol * bloomScale, false);
         }
 
-        // Bass support arrives later and stays sparse.
-        if (this.intensity >= 0.42) {
+        // Combat percussion: rhythmic hit on strong beats
+        if (this.intensity >= 0.35 && (slot === 0 || slot === 4)) {
+            this._playCombatHit(vol * (0.4 + this.intensity * 0.5));
+        }
+        if (this.intensity >= 0.7 && (slot === 2 || slot === 6)) {
+            this._playCombatHit(vol * (0.3 + this.intensity * 0.3));
+        }
+        // Rapid fire at peak
+        if (this.intensity >= 0.88 && slot % 2 === 0) {
+            this._playCombatHit(vol * 0.25);
+        }
+
+        // Bass: anchors the rhythm
+        if (this.intensity >= 0.38) {
             const bassBeats = this.intensity >= 0.84 ? [0, 4, 6] : this.intensity >= 0.64 ? [0, 4] : [0];
             if (bassBeats.includes(slot)) {
                 this._playBassPulse(vol);
             }
         }
 
-        // Only add answer pulses in truly dense combat.
-        if (this.intensity >= 0.82 && (slot === 3 || slot === 7)) {
-            this._playEchoPulse(vol * 0.75);
+        // Echo pulses: shimmer on off-beats
+        if (this.intensity >= 0.55 && (slot === 3 || slot === 7)) {
+            this._playEchoPulse(vol * (0.5 + this.intensity * 0.3));
         }
 
+        // Melodic motifs: the lead voice
         const shouldMotif =
-            (slot === 6 && this.intensity >= 0.62 && bar % 4 === 2) ||
-            (slot === 2 && this.intensity >= 0.92 && bar % 2 === 0) ||
+            (slot === 6 && this.intensity >= 0.5 && bar % 4 === 2) ||
+            (slot === 2 && this.intensity >= 0.75 && bar % 2 === 0) ||
             this.motifBoost > 0;
 
         if (shouldMotif && beat - this.lastMotifBeat >= 8) {
@@ -167,8 +202,8 @@ export class AdaptiveMusicSystem {
             this.motifBoost = Math.max(0, this.motifBoost - 1);
         }
 
-        // Rare air at peak danger only.
-        if (this.intensity >= 0.96 && slot === 7 && bar % 4 === 3) {
+        // High air: ethereal sparkle at peak danger
+        if (this.intensity >= 0.85 && slot === 7 && bar % 4 === 3) {
             this._playHighAir(vol * 0.75);
         }
     }
@@ -301,6 +336,38 @@ export class AdaptiveMusicSystem {
         am.connectMusicVoice(voice, 0.22);
     }
 
+    _playCombatHit(vol) {
+        const am = this.audioManager;
+        const PRIO = am.PRIORITY;
+        const dur = 0.08 + this.intensity * 0.04;
+        const voice = am.getMusicVoice(PRIO.combat, dur);
+        const now = am.currentTime;
+
+        // Short percussive noise burst
+        const { filter } = am._noiseSource(voice, dur, {
+            type: 'bandpass',
+            frequency: 800 + this.intensity * 1200,
+            q: 0.9 + this.intensity * 0.5,
+            playbackRate: 0.85 + this.intensity * 0.15
+        });
+        filter.frequency.setValueAtTime(1200 + this.intensity * 1800, now);
+        filter.frequency.exponentialRampToValueAtTime(200 + this.intensity * 300, now + dur);
+
+        // Body thump
+        const body = am.createMusicOsc('sine', 55 + this.intensity * 25, voice, dur, now);
+        body.frequency.setValueAtTime(70 + this.intensity * 40, now);
+        body.frequency.exponentialRampToValueAtTime(35, now + dur);
+
+        const g = voice.gain.gain;
+        const peak = (0.018 + this.intensity * 0.025) * vol;
+        g.setValueAtTime(0.0001, now);
+        g.linearRampToValueAtTime(peak, now + 0.003);
+        g.exponentialRampToValueAtTime(0.0001, now + dur);
+        am.connectMusicVoice(voice, 0.04);
+
+        this.combatHitPhase = (this.combatHitPhase + 1) % 4;
+    }
+
     triggerMelodicFragment() {
         if (!this.audioManager?.initialized || this.audioManager.muted) return;
 
@@ -319,11 +386,14 @@ export class AdaptiveMusicSystem {
         this.stop();
         this.intensity = 0;
         this.targetIntensity = 0;
+        this.bpm = this.baseBpm;
+        this.beatDuration = 60 / this.bpm;
         this.beatAccumulator = 0;
         this.currentBeat = 0;
         this.motifBoost = 0;
         this.lastMotifBeat = -999;
         this.padMode = 0;
+        this.combatHitPhase = 0;
     }
 
     _cleanup() {}
@@ -334,9 +404,10 @@ export class AdaptiveMusicSystem {
             intensity: this.intensity.toFixed(2),
             targetIntensity: this.targetIntensity.toFixed(2),
             beat: this.currentBeat,
-            bpm: this.bpm,
+            bpm: Math.round(this.bpm),
             motifBoost: this.motifBoost,
-            silenceBias: this.intensity < 0.34 ? 'high' : this.intensity < 0.58 ? 'medium' : 'low'
+            combatHitPhase: this.combatHitPhase,
+            silenceBias: this.intensity < 0.34 ? 'calm' : this.intensity < 0.58 ? 'building' : this.intensity < 0.82 ? 'intense' : 'peak'
         };
     }
 }

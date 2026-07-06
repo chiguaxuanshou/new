@@ -7,7 +7,7 @@ export class FireWand extends BaseWeapon {
             name: '火焰法杖',
             description: '发射火球，命中爆炸并留下燃烧地面',
             type: 'fireball',
-            damage: 12,
+            damage: 24,
             cooldown: 1.6,
             range: 280,
             speed: 220,
@@ -41,7 +41,7 @@ export class FireWand extends BaseWeapon {
         // Level progression
         this.levelProgression = {
             1: {
-                damage: 12,
+                damage: 24,
                 cooldown: 1.6,
                 projectiles: 1,
                 explosionRadius: 40,
@@ -50,7 +50,7 @@ export class FireWand extends BaseWeapon {
                 maxZones: 3
             },
             2: {
-                damage: 15,
+                damage: 30,
                 cooldown: 1.5,
                 projectiles: 1,
                 explosionRadius: 45,
@@ -59,7 +59,7 @@ export class FireWand extends BaseWeapon {
                 maxZones: 3
             },
             3: {
-                damage: 18,
+                damage: 36,
                 cooldown: 1.4,
                 projectiles: 1,
                 explosionRadius: 55,
@@ -68,7 +68,7 @@ export class FireWand extends BaseWeapon {
                 maxZones: 4
             },
             4: {
-                damage: 22,
+                damage: 44,
                 cooldown: 1.3,
                 projectiles: 2,
                 explosionRadius: 60,
@@ -77,7 +77,7 @@ export class FireWand extends BaseWeapon {
                 maxZones: 4
             },
             5: {
-                damage: 26,
+                damage: 52,
                 cooldown: 1.2,
                 projectiles: 2,
                 explosionRadius: 70,
@@ -86,7 +86,7 @@ export class FireWand extends BaseWeapon {
                 maxZones: 5
             },
             6: {
-                damage: 30,
+                damage: 60,
                 cooldown: 1.0,
                 projectiles: 2,
                 explosionRadius: 80,
@@ -95,7 +95,7 @@ export class FireWand extends BaseWeapon {
                 maxZones: 6
             },
             7: {
-                damage: 36,
+                damage: 72,
                 cooldown: 0.9,
                 projectiles: 3,
                 explosionRadius: 90,
@@ -104,7 +104,7 @@ export class FireWand extends BaseWeapon {
                 maxZones: 7
             },
             8: {
-                damage: 45,
+                damage: 90,
                 cooldown: 0.7,
                 projectiles: 3,
                 explosionRadius: 110,

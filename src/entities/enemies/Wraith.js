@@ -171,7 +171,6 @@ export class Wraith extends Enemy {
         this.phaseUsed = true; // Mark as used (only once)
         this.phaseTimer = this.phaseDuration;
         this.canPassThroughWalls = true;
-        this.immuneToDamage = true;
         this.currentAlpha = this.phaseAlpha;
         this.speed = this.phaseSpeed;
 
@@ -277,8 +276,8 @@ export class Wraith extends Enemy {
     }
 
     takeDamage(amount, source = null, isCritical = false) {
-        // Immune to damage during phase mode
-        if (this.immuneToDamage || this.phaseMode) {
+        // Phase mode no longer grants damage immunity
+        if (this.immuneToDamage) {
             this.createImmuneEffect();
             return false;
         }

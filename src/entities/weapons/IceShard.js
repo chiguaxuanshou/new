@@ -21,7 +21,7 @@ export class IceShard extends BaseWeapon {
             name:          '冰晶碎片',
             description:   '缓慢冰弹，命中冻结敌人',
             type:          'projectile',
-            damage:        14,
+            damage:        28,
             cooldown:      1.5,
             range:         240,
             speed:         130,
@@ -44,14 +44,14 @@ export class IceShard extends BaseWeapon {
 
         // Level progression
         this.levelProgression = {
-            1: { damage: 14, cooldown: 1.5, projectiles: 1, freezeDuration: 1.5, aoeRadius:   0 },
-            2: { damage: 17, cooldown: 1.4, projectiles: 1, freezeDuration: 1.8, aoeRadius:   0 },
-            3: { damage: 20, cooldown: 1.3, projectiles: 1, freezeDuration: 2.0, aoeRadius:   0 },
-            4: { damage: 25, cooldown: 1.2, projectiles: 2, freezeDuration: 2.2, aoeRadius:  55 },
-            5: { damage: 30, cooldown: 1.1, projectiles: 2, freezeDuration: 2.5, aoeRadius:  65 },
-            6: { damage: 36, cooldown: 1.0, projectiles: 2, freezeDuration: 2.8, aoeRadius:  75 },
-            7: { damage: 44, cooldown: 0.9, projectiles: 3, freezeDuration: 3.0, aoeRadius:  90 },
-            8: { damage: 55, cooldown: 0.8, projectiles: 3, freezeDuration: 3.5, aoeRadius: 110 }
+            1: { damage: 28, cooldown: 1.5, projectiles: 1, freezeDuration: 1.5, aoeRadius:   0 },
+            2: { damage: 34, cooldown: 1.4, projectiles: 1, freezeDuration: 1.8, aoeRadius:   0 },
+            3: { damage: 40, cooldown: 1.3, projectiles: 1, freezeDuration: 2.0, aoeRadius:   0 },
+            4: { damage: 50, cooldown: 1.2, projectiles: 2, freezeDuration: 2.2, aoeRadius:  55 },
+            5: { damage: 60, cooldown: 1.1, projectiles: 2, freezeDuration: 2.5, aoeRadius:  65 },
+            6: { damage: 72, cooldown: 1.0, projectiles: 2, freezeDuration: 2.8, aoeRadius:  75 },
+            7: { damage: 88, cooldown: 0.9, projectiles: 3, freezeDuration: 3.0, aoeRadius:  90 },
+            8: { damage: 110, cooldown: 0.8, projectiles: 3, freezeDuration: 3.5, aoeRadius: 110 }
         };
     }
 

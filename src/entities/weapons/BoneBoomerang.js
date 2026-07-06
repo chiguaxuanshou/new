@@ -7,7 +7,7 @@ export class BoneBoomerang extends BaseWeapon {
             name: '骨头回旋镖',
             description: '投掷骨头回旋往返，双向打击敌人',
             type: 'boomerang',
-            damage: 10,
+            damage: 20,
             cooldown: 1.4,
             range: 200,
             speed: 250,
@@ -37,14 +37,14 @@ export class BoneBoomerang extends BaseWeapon {
 
         // Level progression
         this.levelProgression = {
-            1: { damage: 10, cooldown: 1.4, projectiles: 1, throwDist: 180, arcWidth: 40, returnPiercing: 2 },
-            2: { damage: 13, cooldown: 1.3, projectiles: 1, throwDist: 200, arcWidth: 45, returnPiercing: 2 },
-            3: { damage: 16, cooldown: 1.2, projectiles: 1, throwDist: 220, arcWidth: 55, returnPiercing: 3 },
-            4: { damage: 20, cooldown: 1.1, projectiles: 2, throwDist: 240, arcWidth: 60, returnPiercing: 3 },
-            5: { damage: 24, cooldown: 1.0, projectiles: 2, throwDist: 260, arcWidth: 70, returnPiercing: 4 },
-            6: { damage: 29, cooldown: 0.9, projectiles: 2, throwDist: 280, arcWidth: 80, returnPiercing: 5 },
-            7: { damage: 35, cooldown: 0.8, projectiles: 3, throwDist: 300, arcWidth: 90, returnPiercing: 6 },
-            8: { damage: 44, cooldown: 0.6, projectiles: 3, throwDist: 340, arcWidth: 100, returnPiercing: 8 }
+            1: { damage: 20, cooldown: 1.4, projectiles: 1, throwDist: 180, arcWidth: 40, returnPiercing: 2 },
+            2: { damage: 26, cooldown: 1.3, projectiles: 1, throwDist: 200, arcWidth: 45, returnPiercing: 2 },
+            3: { damage: 32, cooldown: 1.2, projectiles: 1, throwDist: 220, arcWidth: 55, returnPiercing: 3 },
+            4: { damage: 40, cooldown: 1.1, projectiles: 2, throwDist: 240, arcWidth: 60, returnPiercing: 3 },
+            5: { damage: 48, cooldown: 1.0, projectiles: 2, throwDist: 260, arcWidth: 70, returnPiercing: 4 },
+            6: { damage: 58, cooldown: 0.9, projectiles: 2, throwDist: 280, arcWidth: 80, returnPiercing: 5 },
+            7: { damage: 70, cooldown: 0.8, projectiles: 3, throwDist: 300, arcWidth: 90, returnPiercing: 6 },
+            8: { damage: 88, cooldown: 0.6, projectiles: 3, throwDist: 340, arcWidth: 100, returnPiercing: 8 }
         };
     }
 

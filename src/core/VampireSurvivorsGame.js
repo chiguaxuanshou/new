@@ -929,8 +929,9 @@ export class VampireSurvivorsGame {
         // Initialize player
         this.player = new Player(this, this.canvas.width / 2, this.canvas.height / 2);
 
-        // Apply character color
+        // Apply character color and ID
         this.player.color = character.color;
+        this.player.characterId = character.id;
 
         // Apply character stat modifiers
         for (const [stat, value] of Object.entries(character.statModifiers)) {
@@ -1766,6 +1767,7 @@ export class VampireSurvivorsGame {
                 this.systems.dynamicEvents.update(dt);
                 this.systems.ambientParticles.update(dt);
                 this.systems.floorItems.update(dt);
+                this.systems.challenge.update(dt);
 
                 // 6. Power-ups (benefit from all position updates)
                 this.updatePowerUpDrops(dt);

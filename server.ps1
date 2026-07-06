@@ -1,4 +1,4 @@
-$basePath = 'D:\肉鸽游戏\new-main\new-main'
+$basePath = 'd:\wx\xwechat_files\wxid_lxtftxws3it712_0f9a\msg\file\2026-07\new-main\new-main'
 $mime = @{
     '.html' = 'text/html; charset=utf-8'
     '.js'   = 'application/javascript; charset=utf-8'

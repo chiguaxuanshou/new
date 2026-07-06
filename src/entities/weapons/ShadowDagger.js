@@ -23,7 +23,7 @@ export class ShadowDagger extends BaseWeapon {
             name:          '暗影匕首',
             description:   '传送暗影之刃至最近敌人，造成巨额爆发伤害',
             type:          'melee',
-            damage:        28,
+            damage:        56,
             cooldown:      1.8,
             range:         280,
             speed:         0,         // unused for melee
@@ -47,14 +47,14 @@ export class ShadowDagger extends BaseWeapon {
         this.pendingStrikes = [];     // { target, timer, damage, isCrit }
 
         this.levelProgression = {
-            1: { damage: 28, cooldown: 1.8, bleedChance: 0.00, chainCount: 0 },
-            2: { damage: 35, cooldown: 1.7, bleedChance: 0.00, chainCount: 0 },
-            3: { damage: 43, cooldown: 1.6, bleedChance: 0.00, chainCount: 0 },
-            4: { damage: 54, cooldown: 1.5, bleedChance: 0.30, chainCount: 0 },
-            5: { damage: 67, cooldown: 1.4, bleedChance: 0.40, chainCount: 0 },
-            6: { damage: 84, cooldown: 1.3, bleedChance: 0.50, chainCount: 0 },
-            7: { damage: 85, cooldown: 1.2, bleedChance: 0.60, chainCount: 1 },
-            8: { damage: 95, cooldown: 1.0, bleedChance: 0.70, chainCount: 1 }
+            1: { damage: 56, cooldown: 1.8, bleedChance: 0.00, chainCount: 0 },
+            2: { damage: 70, cooldown: 1.7, bleedChance: 0.00, chainCount: 0 },
+            3: { damage: 86, cooldown: 1.6, bleedChance: 0.00, chainCount: 0 },
+            4: { damage: 108, cooldown: 1.5, bleedChance: 0.30, chainCount: 0 },
+            5: { damage: 134, cooldown: 1.4, bleedChance: 0.40, chainCount: 0 },
+            6: { damage: 168, cooldown: 1.3, bleedChance: 0.50, chainCount: 0 },
+            7: { damage: 170, cooldown: 1.2, bleedChance: 0.60, chainCount: 1 },
+            8: { damage: 190, cooldown: 1.0, bleedChance: 0.70, chainCount: 1 }
         };
     }
 

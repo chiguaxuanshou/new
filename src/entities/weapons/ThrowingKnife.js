@@ -7,7 +7,7 @@ export class ThrowingKnife extends BaseWeapon {
             name: '飞刀',
             description: '快速飞刀，可穿透敌人',
             type: 'projectile',
-            damage: 13,
+            damage: 26,
             cooldown: 0.6,
             range: 200,
             speed: 300,
@@ -39,14 +39,14 @@ export class ThrowingKnife extends BaseWeapon {
         
         // Level progression
         this.levelProgression = {
-            1: { damage: 13, cooldown: 0.6, piercing: 2, projectiles: 1 },
-            2: { damage: 16, cooldown: 0.55, piercing: 2, projectiles: 1 },
-            3: { damage: 19, cooldown: 0.5, piercing: 3, projectiles: 1 },
-            4: { damage: 23, cooldown: 0.45, piercing: 3, projectiles: 2 },
-            5: { damage: 27, cooldown: 0.4, piercing: 4, projectiles: 2 },
-            6: { damage: 33, cooldown: 0.35, piercing: 4, projectiles: 2 },
-            7: { damage: 35, cooldown: 0.35, piercing: 4, projectiles: 3 },
-            8: { damage: 38, cooldown: 0.35, piercing: 4, projectiles: 3 }
+            1: { damage: 26, cooldown: 0.6, piercing: 2, projectiles: 1 },
+            2: { damage: 32, cooldown: 0.55, piercing: 2, projectiles: 1 },
+            3: { damage: 38, cooldown: 0.5, piercing: 3, projectiles: 1 },
+            4: { damage: 46, cooldown: 0.45, piercing: 3, projectiles: 2 },
+            5: { damage: 54, cooldown: 0.4, piercing: 4, projectiles: 2 },
+            6: { damage: 66, cooldown: 0.35, piercing: 4, projectiles: 2 },
+            7: { damage: 70, cooldown: 0.35, piercing: 4, projectiles: 3 },
+            8: { damage: 76, cooldown: 0.35, piercing: 4, projectiles: 3 }
         };
     }
     

@@ -75,7 +75,7 @@ export class AudioManager {
     constructor() {
         this.masterVolume = 0.8;
         this.soundVolume = 0.5;
-        this.musicVolume = 0.4;
+        this.musicVolume = 0.35;
         this.muted = false;
 
         this.audioContext = null;

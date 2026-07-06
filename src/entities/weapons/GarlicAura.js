@@ -7,7 +7,7 @@ export class GarlicAura extends BaseWeapon {
             name: '大蒜光环',
             description: '脉动大蒜光环伤害附近敌人',
             type: 'aura',
-            damage: 4,
+            damage: 8,
             cooldown: 0.6, // Tick rate — NOT weapon cooldown in the traditional sense
             range: 55, // Aura radius
             speed: 0,
@@ -40,14 +40,14 @@ export class GarlicAura extends BaseWeapon {
 
         // Level progression
         this.levelProgression = {
-            1: { damage: 4, radius: 55, tickRate: 0.6 },
-            2: { damage: 5, radius: 65, tickRate: 0.55 },
-            3: { damage: 7, radius: 75, tickRate: 0.5, knockback: 60 },
-            4: { damage: 8, radius: 85, tickRate: 0.45, knockback: 100 },
-            5: { damage: 10, radius: 100, tickRate: 0.4, knockback: 140 },
-            6: { damage: 12, radius: 115, tickRate: 0.38, knockback: 180, slow: true },
-            7: { damage: 14, radius: 130, tickRate: 0.35, knockback: 220 },
-            8: { damage: 18, radius: 150, tickRate: 0.3, knockback: 260, slow: true, dot: true, dotDps: 5 }
+            1: { damage: 8, radius: 55, tickRate: 0.6 },
+            2: { damage: 10, radius: 65, tickRate: 0.55 },
+            3: { damage: 14, radius: 75, tickRate: 0.5, knockback: 60 },
+            4: { damage: 16, radius: 85, tickRate: 0.45, knockback: 100 },
+            5: { damage: 20, radius: 100, tickRate: 0.4, knockback: 140 },
+            6: { damage: 24, radius: 115, tickRate: 0.38, knockback: 180, slow: true },
+            7: { damage: 28, radius: 130, tickRate: 0.35, knockback: 220 },
+            8: { damage: 36, radius: 150, tickRate: 0.3, knockback: 260, slow: true, dot: true, dotDps: 5 }
         };
     }
 

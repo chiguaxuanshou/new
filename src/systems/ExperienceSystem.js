@@ -107,8 +107,12 @@ export class ExperienceSystem {
     addExperienceToPlayer(amount) {
         if (!this.game.player || !this.game.player.isAlive()) return 0;
 
-        this.game.player.gainExperience(amount);
-        return amount;
+        // Apply experience multiplier from challenge system (2x in daily challenge)
+        const challengeMult = this.game.systems?.challenge?.getExperienceMultiplier() || 1;
+        const finalAmount = Math.floor(amount * challengeMult);
+
+        this.game.player.gainExperience(finalAmount);
+        return finalAmount;
     }
 
     updateSpatialGrid() {

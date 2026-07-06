@@ -17,7 +17,7 @@ export class HolyBible extends BaseWeapon {
             name: '圣经',
             description: '环绕玩家的十字架，接触敌人造成伤害',
             type: 'orbital',
-            damage: 6,
+            damage: 12,
             cooldown: 0.25, // damage tick rate (how often each orbiter can hit)
             range: 68, // orbit radius
             speed: 2.0, // radians per second
@@ -62,7 +62,7 @@ export class HolyBible extends BaseWeapon {
         // Level progression
         this.levelProgression = {
             1: {
-                damage: 6,
+                damage: 12,
                 orbiterCount: 1,
                 orbitRadius: 68,
                 orbitSpeed: 2.0,
@@ -73,7 +73,7 @@ export class HolyBible extends BaseWeapon {
                 sizeMult: 1.0
             },
             2: {
-                damage: 7,
+                damage: 14,
                 orbiterCount: 1,
                 orbitRadius: 74,
                 orbitSpeed: 2.2,
@@ -84,7 +84,7 @@ export class HolyBible extends BaseWeapon {
                 sizeMult: 1.0
             },
             3: {
-                damage: 9,
+                damage: 18,
                 orbiterCount: 2,
                 orbitRadius: 82,
                 orbitSpeed: 2.4,
@@ -95,7 +95,7 @@ export class HolyBible extends BaseWeapon {
                 sizeMult: 1.0
             },
             4: {
-                damage: 11,
+                damage: 22,
                 orbiterCount: 2,
                 orbitRadius: 90,
                 orbitSpeed: 2.6,
@@ -106,7 +106,7 @@ export class HolyBible extends BaseWeapon {
                 sizeMult: 1.0
             },
             5: {
-                damage: 13,
+                damage: 26,
                 orbiterCount: 3,
                 orbitRadius: 98,
                 orbitSpeed: 2.8,
@@ -117,7 +117,7 @@ export class HolyBible extends BaseWeapon {
                 sizeMult: 1.0
             },
             6: {
-                damage: 15,
+                damage: 30,
                 orbiterCount: 3,
                 orbitRadius: 108,
                 orbitSpeed: 3.0,
@@ -128,7 +128,7 @@ export class HolyBible extends BaseWeapon {
                 sizeMult: 1.0
             },
             7: {
-                damage: 18,
+                damage: 36,
                 orbiterCount: 4,
                 orbitRadius: 118,
                 orbitSpeed: 3.2,
@@ -139,7 +139,7 @@ export class HolyBible extends BaseWeapon {
                 sizeMult: 1.0
             },
             8: {
-                damage: 25,
+                damage: 50,
                 orbiterCount: 4,
                 orbitRadius: 130,
                 orbitSpeed: 3.5,

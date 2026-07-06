@@ -16,7 +16,7 @@ export class Player {
         this.deceleration = 800;
 
         // Health and stats
-        this.maxHealth = 500;
+        this.maxHealth = 300;
         this.health = this.maxHealth;
         this.level = 1;
         this.experience = 0;
@@ -779,7 +779,204 @@ export class Player {
 
         ctx.restore();
 
+        // Render character-specific profession accessory
+        this.renderCharacterAccessory(renderer);
+
         this.renderDirectionIndicator(renderer);
+    }
+
+    renderCharacterAccessory(renderer) {
+        const ctx = renderer.ctx;
+        if (!ctx || !this.characterId) return;
+
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        const s = this.size; // base size for scaling
+
+        switch (this.characterId) {
+            case 'antonio':
+                // Two white fangs on left and right sides
+                this.drawFangs(ctx, s);
+                break;
+            case 'imelda':
+                // Open book next to the ball
+                this.drawOpenBook(ctx, s);
+                break;
+            case 'osel':
+                // Small gray sword next to the ball
+                this.drawSmallSword(ctx, s);
+                break;
+            case 'dante':
+                // Glowing wand next to the ball
+                this.drawGlowingWand(ctx, s);
+                break;
+        }
+
+        ctx.restore();
+    }
+
+    drawFangs(ctx, s) {
+        // White fangs on left and right, tips pointing downward
+        ctx.fillStyle = '#FFFFFF';
+        const fangW = s * 0.22;
+        const fangH = s * 0.7;
+        const offsetX = s * 0.55;
+        const offsetY = s * 0.05;
+
+        // Left fang (tip at bottom)
+        ctx.beginPath();
+        ctx.moveTo(-offsetX - fangW, -offsetY);
+        ctx.lineTo(-offsetX, -offsetY + fangH);
+        ctx.lineTo(-offsetX + fangW, -offsetY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right fang (tip at bottom)
+        ctx.beginPath();
+        ctx.moveTo(offsetX - fangW, -offsetY);
+        ctx.lineTo(offsetX, -offsetY + fangH);
+        ctx.lineTo(offsetX + fangW, -offsetY);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    drawOpenBook(ctx, s) {
+        // Open book beside the ball, angled upper-right
+        ctx.save();
+        ctx.rotate(-Math.PI / 5);
+        const dist = s * 1.5;
+        const bx = dist;
+        const by = -dist * 0.2;
+        const bw = s * 0.55;
+        const bh = s * 0.7;
+
+        // Left page
+        ctx.fillStyle = '#F5E6CA';
+        ctx.strokeStyle = '#8B7355';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + bw * 0.5, by - bh * 0.15);
+        ctx.lineTo(bx + bw * 0.5, by + bh);
+        ctx.lineTo(bx, by + bh * 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Right page
+        ctx.beginPath();
+        ctx.moveTo(bx + bw * 0.55, by - bh * 0.15);
+        ctx.lineTo(bx + bw, by);
+        ctx.lineTo(bx + bw, by + bh * 0.85);
+        ctx.lineTo(bx + bw * 0.55, by + bh);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Spine line
+        ctx.strokeStyle = '#6B4226';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(bx + bw * 0.525, by - bh * 0.15);
+        ctx.lineTo(bx + bw * 0.525, by + bh);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    drawSmallSword(ctx, s) {
+        // Small gray sword beside the ball, angled upper-right
+        ctx.save();
+        ctx.rotate(-Math.PI / 4);
+        const dist = s * 1.5;
+        const sx = dist;
+        const sy = -dist * 0.15;
+        const sw = s * 0.65;
+        const sh = s * 0.08;
+
+        // Blade
+        ctx.fillStyle = '#C0C0C0';
+        ctx.strokeStyle = '#808080';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - sh * 0.5);
+        ctx.lineTo(sx + sw * 0.85, sy);
+        ctx.lineTo(sx, sy + sh * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Blade tip highlight
+        ctx.fillStyle = '#E8E8E8';
+        ctx.beginPath();
+        ctx.moveTo(sx + sw * 0.5, sy - sh * 0.2);
+        ctx.lineTo(sx + sw * 0.85, sy);
+        ctx.lineTo(sx + sw * 0.5, sy + sh * 0.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crossguard
+        ctx.fillStyle = '#A0522D';
+        ctx.fillRect(sx - sw * 0.05, sy - sh * 1.0, sw * 0.22, sh * 2.0);
+
+        // Grip
+        ctx.fillStyle = '#5C3317';
+        ctx.fillRect(sx - sw * 0.15, sy - sh * 0.7, sw * 0.1, sh * 1.4);
+
+        // Pommel
+        ctx.fillStyle = '#C0C0C0';
+        ctx.beginPath();
+        ctx.arc(sx - sw * 0.1, sy, sh * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    drawGlowingWand(ctx, s) {
+        // Glowing wand beside the ball, angled upper-right
+        ctx.save();
+        ctx.rotate(-Math.PI / 4);
+        const dist = s * 1.5;
+        const wx = dist;
+        const wy = -dist * 0.1;
+        const ww = s * 0.7;
+
+        // Glow effect
+        ctx.save();
+        ctx.shadowColor = '#7DF9FF';
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = '#7DF9FF';
+        ctx.beginPath();
+        ctx.arc(wx + ww - 2, wy, s * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Wand shaft
+        ctx.strokeStyle = '#8B6914';
+        ctx.lineWidth = s * 0.1;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + ww * 0.8, wy);
+        ctx.stroke();
+
+        // Wand tip crystal
+        ctx.fillStyle = '#7DF9FF';
+        ctx.beginPath();
+        ctx.moveTo(wx + ww * 0.75, wy - s * 0.14);
+        ctx.lineTo(wx + ww, wy);
+        ctx.lineTo(wx + ww * 0.75, wy + s * 0.14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Inner bright core
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(wx + ww * 0.82, wy, s * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
     }
 
     renderDirectionIndicator(renderer) {

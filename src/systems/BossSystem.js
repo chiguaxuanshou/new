@@ -248,9 +248,6 @@ export class BossSystem {
             this.game.audioManager.playVampireSound('bossSpawn', 0.5);
         }
 
-        if (this.game.systems.screenEffects) {
-            this.game.systems.screenEffects.triggerSlowMo(0.5, 0.3);
-        }
     }
 
     // ──────────── BOSS AI ────────────────────────────────
@@ -919,10 +916,6 @@ export class BossSystem {
             this.game.camera.flash('#FFFFFF', 0.8);
             this.game.camera.shake(15, 1.0, 'massive');
             this.game.camera.hitStop(6, 1.0);
-        }
-
-        if (this.game.systems.screenEffects) {
-            this.game.systems.screenEffects.triggerSlowMo(0.8, 0.15);
         }
 
         // Big particle explosion
